@@ -118,7 +118,7 @@ export interface PaginatedParams {
   startDate?: number;
   /** Inclusive upper bound on dateTaken — epoch ms UTC */
   endDate?: number;
-  /** Debug: bypass Functions page cache (`skipCache=1` / `true`). */
+  /** Debug: bypass the in-process RAM cache (`skipCache=1` / `true`). */
   skipCache?: boolean | string | number;
 }
 

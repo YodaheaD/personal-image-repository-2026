@@ -12,7 +12,7 @@ import {
 import { parseReturnTextBody } from "@/lib/journal-hierarchy";
 import { normalizePaginatedResponse } from "@/lib/pagination";
 
-/** Browser Axios client → Next.js BFF proxy (injects function key server-side). */
+/** Browser Axios client → in-process Next.js API at /api/functions. */
 export const api: AxiosInstance = axios.create({
   baseURL: "/api/functions",
   headers: { Accept: "application/json" },
@@ -29,7 +29,7 @@ const LOCATION_KEYS = [
 ] as const;
 
 /**
- * Serialize paginated params for Functions `/main/paginated`:
+ * Serialize paginated params for `/main/paginated`:
  * location multi-select as repeated keys (also accepts comma-separated server-side).
  * OR within level, AND across levels. No `sortOrder` (RowKey / oldest-first).
  */
@@ -42,7 +42,7 @@ export function buildPaginatedSearchParams(
   if (params.searchQuery) qs.set("searchQuery", params.searchQuery);
   if (params.startDate != null) qs.set("startDate", String(params.startDate));
   if (params.endDate != null) qs.set("endDate", String(params.endDate));
-  // Debug passthrough for Functions page cache (skipCache=1 / true).
+  // Debug passthrough to bypass the in-process RAM cache (skipCache=1 / true).
   if (params.skipCache != null && params.skipCache !== false && params.skipCache !== "") {
     const v = params.skipCache;
     qs.set(
