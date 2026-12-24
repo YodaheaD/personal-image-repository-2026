@@ -185,3 +185,49 @@ export interface JournalReturnTextParams {
   tripName?: string;
   tripNumber?: number;
 }
+
+export interface AlbumTreeNode {
+  id: string;
+  name: string;
+  parentId: string;
+  childCount: number;
+  photoCount: number;
+  coverBlobName?: string | null;
+  children: AlbumTreeNode[];
+}
+
+export interface AlbumPathItem {
+  id: string;
+  name: string;
+}
+
+export interface AlbumSummary {
+  id: string;
+  name: string;
+  parentId: string;
+  childCount: number;
+  photoCount: number;
+  coverBlobName?: string | null;
+}
+
+export interface AlbumRecord {
+  id: string;
+  name: string;
+  parentId: string;
+  createdAt?: string;
+  updatedAt?: string;
+  coverImage?: string | null;
+}
+
+export interface AlbumTreeResponse {
+  albums: AlbumTreeNode[];
+}
+
+export interface AlbumContentsResponse {
+  album: AlbumRecord | null;
+  path: AlbumPathItem[];
+  albums: AlbumSummary[];
+  data: ImageRecord[];
+  sasToken?: string;
+  pagination?: PaginationMeta;
+}

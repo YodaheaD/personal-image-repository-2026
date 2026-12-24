@@ -46,10 +46,11 @@ These Auth names are mapped explicitly in `src/auth.ts` (not Auth.js default aut
 
 - `/` — landing / sign-in (unauthenticated); signed-in users redirect to `/images`
 - `/api/auth/*` — Auth.js handlers (public)
-- `/api/functions/*` — gallery and journal API (session required)
+- `/albums` — nested albums (session required)
+- `/api/functions/*` — gallery, journal, and album API (session required)
 - All other routes require a session
 
-The browser still calls `/api/functions/...`. Those handlers query Azure Storage in-process and keep a RAM snapshot of `mainData`, filters, tags, and the journal list.
+The browser still calls `/api/functions/...`. Those handlers query Azure Storage in-process and keep a RAM snapshot of `mainData`, filters, tags, the journal list, and album tables (`albums`, `albumImages`).
 
 ## Azure App Service
 

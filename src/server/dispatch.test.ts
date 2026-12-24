@@ -75,6 +75,9 @@ describe("local API dispatcher", () => {
         "returnList",
       ]);
       expect(journal.status).toBe(500);
+
+      const albums = await dispatchApi(req("albums/tree"), ["albums", "tree"]);
+      expect(albums.status).toBe(500);
     } finally {
       if (previous == null) delete process.env.AZURE_STORAGE_CONNECTION_STRING;
       else process.env.AZURE_STORAGE_CONNECTION_STRING = previous;

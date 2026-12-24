@@ -17,8 +17,9 @@ import { cn } from "@/lib/utils";
 
 const LINKS = [
   { href: "/images", label: "Images" },
+  { href: "/albums", label: "Albums" },
   { href: "/journal", label: "Journal" },
-] as const;
+] as const
 
 export function Navbar({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
