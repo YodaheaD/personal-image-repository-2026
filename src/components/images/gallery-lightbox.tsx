@@ -187,7 +187,9 @@ export function GalleryLightbox({
     ? resolveDetailImageUrl(active, sasToken)
     : null;
   const locationTitle = active ? formatLocationTitle(active) : "";
-  const dateLabel = active ? formatDateTakenLong(active.dateTaken) : null;
+  const dateLabel = active
+    ? formatDateTakenLong(active.dateTakenMs, active.dateTaken)
+    : null;
   const downloadName =
     (active && blobBasenameOf(active)) || "image.webp";
 

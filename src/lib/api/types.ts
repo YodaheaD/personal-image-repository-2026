@@ -79,6 +79,8 @@ export interface ImageRecord {
   blobUrl?: string;
   url?: string;
   dateTaken?: number | string;
+  /** Server-normalized dateTaken as epoch ms UTC; 0 when unparseable. */
+  dateTakenMs?: number;
   country?: string | null;
   state?: string | null;
   city?: string | null;
