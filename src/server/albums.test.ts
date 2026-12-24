@@ -108,6 +108,26 @@ describe("album hierarchy", () => {
     ]);
     expect(collectDescendantIds(nested, "spain")).toEqual(["spain"]);
   });
+
+  it("keeps cascade delete scoped to album ids, not library photo names", () => {
+    const images = [
+      image("rome", "2024-06-01_10-00-00_001.heic"),
+      image("day1", "2024-06-02_11-00-00_002.heic"),
+      image("spain", "keep-in-library.heic"),
+    ];
+    const deletedAlbumIds = collectDescendantIds(nested, "rome");
+    const deletedMemberships = images.filter((row) =>
+      deletedAlbumIds.includes(row.albumId),
+    );
+    expect(deletedAlbumIds.every((id) => nested.some((album) => album.id === id))).toBe(
+      true,
+    );
+    expect(deletedMemberships.map((row) => row.imageName).sort()).toEqual([
+      "2024-06-01_10-00-00_001.heic",
+      "2024-06-02_11-00-00_002.heic",
+    ]);
+    expect(images.some((row) => row.albumId === "spain")).toBe(true);
+  });
 });
 
 describe("album membership", () => {

@@ -249,3 +249,24 @@ export async function addImagesToAlbum(payload: {
   }>("/albums/addImages", payload);
   return data;
 }
+
+export async function removeImagesFromAlbum(payload: {
+  albumId: string;
+  images: string[];
+}): Promise<{ removed: string[] }> {
+  const { data } = await api.post<{ removed: string[] }>(
+    "/albums/removeImages",
+    payload,
+  );
+  return data;
+}
+
+export async function deleteAlbum(payload: {
+  albumId: string;
+}): Promise<{ deletedAlbumIds: string[] }> {
+  const { data } = await api.post<{ deletedAlbumIds: string[] }>(
+    "/albums/delete",
+    payload,
+  );
+  return data;
+}
