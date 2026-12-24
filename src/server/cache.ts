@@ -27,6 +27,8 @@ let filtersCache: CacheEntry<{
 const tagCache = new Map<string, CacheEntry<string[]>>();
 
 let journalCache: CacheEntry<Entity[]> | null = null;
+let albumsCache: CacheEntry<Entity[]> | null = null;
+let albumImagesCache: CacheEntry<Entity[]> | null = null;
 
 async function listAll(tableName: string): Promise<Entity[]> {
   const client = getTableClient(tableName);
@@ -51,6 +53,11 @@ export function invalidateJournal(): void {
 
 export function invalidateTags(): void {
   tagCache.clear();
+}
+
+export function invalidateAlbums(): void {
+  albumsCache = null;
+  albumImagesCache = null;
 }
 
 export async function getMainDataSnapshot(skipCache = false): Promise<Entity[] | null> {
@@ -117,6 +124,26 @@ export async function getJournalSnapshot(skipCache = false): Promise<Entity[]> {
   const rows = await listAll("journal");
   if (!skipCache) {
     journalCache = { value: rows, expiresAt: Date.now() + ttlMs() };
+  }
+  return rows;
+}
+
+export async function getAlbumsSnapshot(skipCache = false): Promise<Entity[]> {
+  if (!skipCache && fresh(albumsCache)) return albumsCache.value;
+  const rows = await listAll("albums");
+  if (!skipCache) {
+    albumsCache = { value: rows, expiresAt: Date.now() + ttlMs() };
+  }
+  return rows;
+}
+
+export async function getAlbumImagesSnapshot(
+  skipCache = false,
+): Promise<Entity[]> {
+  if (!skipCache && fresh(albumImagesCache)) return albumImagesCache.value;
+  const rows = await listAll("albumImages");
+  if (!skipCache) {
+    albumImagesCache = { value: rows, expiresAt: Date.now() + ttlMs() };
   }
   return rows;
 }

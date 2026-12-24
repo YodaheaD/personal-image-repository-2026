@@ -8,6 +8,14 @@ import {
   handleMainTest,
   handlePaginated,
 } from "@/server/gallery-routes";
+import {
+  handleAlbumAddImages,
+  handleAlbumContents,
+  handleAlbumCreate,
+  handleAlbumDelete,
+  handleAlbumRemoveImages,
+  handleAlbumTree,
+} from "@/server/album-routes";
 import { jsonResponse } from "@/server/http";
 import {
   handleAddImages,
@@ -38,6 +46,12 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
   "journal/returnList": { GET: handleReturnList },
   "journal/returnText": { GET: handleReturnText },
   "journal/editStory": { POST: handleEditStory },
+  "albums/tree": { GET: handleAlbumTree },
+  "albums/contents": { GET: handleAlbumContents },
+  "albums/create": { POST: handleAlbumCreate },
+  "albums/addImages": { POST: handleAlbumAddImages },
+  "albums/removeImages": { POST: handleAlbumRemoveImages },
+  "albums/delete": { POST: handleAlbumDelete },
 };
 
 export async function dispatchApi(

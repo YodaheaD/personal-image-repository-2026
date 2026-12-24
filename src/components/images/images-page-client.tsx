@@ -356,7 +356,7 @@ export function ImagesPageClient() {
           {loading ? (
             <p className="text-sm text-[var(--muted-foreground)]">Loading…</p>
           ) : (
-            <ImageGallery images={images} sasToken={sasToken} />
+            <ImageGallery images={images} sasToken={sasToken} enableAddToAlbum />
           )}
         </div>
       </section>

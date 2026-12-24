@@ -14,6 +14,8 @@ interface Props {
   images: ImageRecord[];
   /** Shared SAS from paginated response — builds thumb/compressed URLs. */
   sasToken?: string | null;
+  /** Show Add to album in the lightbox menu. */
+  enableAddToAlbum?: boolean;
 }
 
 /**
@@ -58,7 +60,7 @@ function BlobImage({
   );
 }
 
-export function ImageGallery({ images, sasToken }: Props) {
+export function ImageGallery({ images, sasToken, enableAddToAlbum }: Props) {
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 
   if (images.length === 0) {
@@ -110,6 +112,7 @@ export function ImageGallery({ images, sasToken }: Props) {
         sasToken={sasToken}
         index={viewerIndex}
         onIndexChange={setViewerIndex}
+        enableAddToAlbum={enableAddToAlbum}
       />
     </>
   );

@@ -1,5 +1,8 @@
 import axios, { type AxiosInstance } from "axios";
 import type {
+  AlbumContentsResponse,
+  AlbumRecord,
+  AlbumTreeResponse,
   FiltersResponse,
   PaginatedParams,
   PaginatedResponse,
@@ -201,5 +204,69 @@ export async function journalRemoveImages(payload: {
   images: string[];
 }): Promise<unknown> {
   const { data } = await api.post("/journal/removeImages", payload);
+  return data;
+}
+
+export async function fetchAlbumTree(): Promise<AlbumTreeResponse> {
+  const { data } = await api.get<AlbumTreeResponse>("/albums/tree");
+  return data;
+}
+
+export async function fetchAlbumContents(params: {
+  albumId?: string;
+  page?: number;
+  limit?: number;
+}): Promise<AlbumContentsResponse> {
+  const { data } = await api.get<AlbumContentsResponse>("/albums/contents", {
+    params: {
+      albumId: params.albumId || "root",
+      page: params.page ?? 1,
+      limit: params.limit ?? 50,
+    },
+  });
+  return data;
+}
+
+export async function createAlbum(payload: {
+  name: string;
+  parentId?: string;
+}): Promise<{ album: AlbumRecord }> {
+  const { data } = await api.post<{ album: AlbumRecord }>(
+    "/albums/create",
+    payload,
+  );
+  return data;
+}
+
+export async function addImagesToAlbum(payload: {
+  albumId: string;
+  images: string[];
+}): Promise<{ added: string[]; skipped: string[]; missing: string[] }> {
+  const { data } = await api.post<{
+    added: string[];
+    skipped: string[];
+    missing: string[];
+  }>("/albums/addImages", payload);
+  return data;
+}
+
+export async function removeImagesFromAlbum(payload: {
+  albumId: string;
+  images: string[];
+}): Promise<{ removed: string[] }> {
+  const { data } = await api.post<{ removed: string[] }>(
+    "/albums/removeImages",
+    payload,
+  );
+  return data;
+}
+
+export async function deleteAlbum(payload: {
+  albumId: string;
+}): Promise<{ deletedAlbumIds: string[] }> {
+  const { data } = await api.post<{ deletedAlbumIds: string[] }>(
+    "/albums/delete",
+    payload,
+  );
   return data;
 }

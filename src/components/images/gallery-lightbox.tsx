@@ -22,7 +22,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { AddToAlbumDialog } from "@/components/albums/add-to-album-dialog";
 import type { ImageRecord } from "@/lib/api/types";
+import { libraryImageName } from "@/lib/albums";
 import { formatDateTakenLong } from "@/lib/dates";
 import {
   blobBasenameOf,
@@ -43,6 +45,7 @@ interface Props {
   /** Index into `images` when open; null when closed. */
   index: number | null;
   onIndexChange: (index: number | null) => void;
+  enableAddToAlbum?: boolean;
 }
 
 function ThumbImage({
@@ -140,10 +143,12 @@ export function GalleryLightbox({
   sasToken,
   index,
   onIndexChange,
+  enableAddToAlbum,
 }: Props) {
   const open = index != null && index >= 0 && index < images.length;
   const active = open && index != null ? images[index] : null;
   const [zoom, setZoom] = useState(ZOOM_MIN);
+  const [addOpen, setAddOpen] = useState(false);
   const activeThumbRef = useRef<HTMLButtonElement | null>(null);
 
   const canGoPrev = open && index != null && index > 0;
@@ -151,6 +156,7 @@ export function GalleryLightbox({
 
   useEffect(() => {
     setZoom(ZOOM_MIN);
+    setAddOpen(false);
   }, [index]);
 
   useEffect(() => {
@@ -213,6 +219,7 @@ export function GalleryLightbox({
   }
 
   return (
+    <>
     <AlertDialog
       open={open}
       onOpenChange={(next) => {
@@ -308,6 +315,15 @@ export function GalleryLightbox({
                 align="end"
                 className="border-white/15 bg-zinc-900 text-white"
               >
+                {enableAddToAlbum ? (
+                  <DropdownMenuItem
+                    className="data-[highlighted]:bg-white/10"
+                    disabled={!active || !libraryImageName(active)}
+                    onSelect={() => setAddOpen(true)}
+                  >
+                    Add to album
+                  </DropdownMenuItem>
+                ) : null}
                 <DropdownMenuItem
                   className="data-[highlighted]:bg-white/10"
                   disabled={!compressedUrl}
@@ -416,5 +432,11 @@ export function GalleryLightbox({
         </div>
       </AlertDialogContent>
     </AlertDialog>
+    <AddToAlbumDialog
+      open={Boolean(enableAddToAlbum && addOpen && active)}
+      imageName={active ? libraryImageName(active) : null}
+      onClose={() => setAddOpen(false)}
+    />
+    </>
   );
 }
