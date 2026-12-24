@@ -36,13 +36,11 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies and build
-        env:
-          NEXT_PUBLIC_FUNCTIONS_BASE_URL: ${{ vars.NEXT_PUBLIC_FUNCTIONS_BASE_URL }}
         run: |
           npm ci
-          echo "NEXT_PUBLIC_FUNCTIONS_BASE_URL=${NEXT_PUBLIC_FUNCTIONS_BASE_URL}"
+          npm run lint
+          npm test
           npm run build
-          npm run test --if-present
 
       - name: Verify Next.js standalone output
         run: |
@@ -61,6 +59,17 @@ jobs:
             rm -rf .next/standalone/public
             cp -r public .next/standalone/public
           fi
+
+          mkdir -p .next/standalone/node_modules
+          if [ -d node_modules/sharp ]; then
+            rm -rf .next/standalone/node_modules/sharp
+            cp -r node_modules/sharp .next/standalone/node_modules/sharp
+          fi
+          if [ -d node_modules/@img ]; then
+            rm -rf .next/standalone/node_modules/@img
+            cp -r node_modules/@img .next/standalone/node_modules/@img
+          fi
+          test -d .next/standalone/node_modules/sharp || test -d .next/standalone/node_modules/@img
 
       - name: Set standalone start script
         run: |
