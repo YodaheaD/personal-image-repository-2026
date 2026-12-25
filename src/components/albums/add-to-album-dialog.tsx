@@ -102,9 +102,24 @@ export function AddToAlbumDialog({ open, imageName, onClose }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
-      <div className="flex max-h-[80vh] w-full max-w-md flex-col rounded-lg border border-[var(--border)] bg-[var(--background)] p-5 shadow-lg">
-        <h2 className="text-lg font-semibold">Add to album</h2>
+    <div
+      className="pointer-events-auto fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-to-album-title"
+      onPointerDown={(event) => event.stopPropagation()}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (event.target === event.currentTarget && !saving) onClose();
+      }}
+    >
+      <div
+        className="flex max-h-[80vh] w-full max-w-md flex-col rounded-lg border border-[var(--border)] bg-[var(--background)] p-5 text-[var(--foreground)] shadow-lg"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <h2 id="add-to-album-title" className="text-lg font-semibold">
+          Add to album
+        </h2>
         <p className="mt-1 text-sm text-[var(--muted-foreground)]">
           Choose an album for this photo. Nested albums are included.
         </p>
