@@ -14,11 +14,11 @@ import { cn } from "@/lib/utils";
 
 interface Props {
   open: boolean;
-  imageName: string | null;
+  imageNames: string[];
   onClose: () => void;
 }
 
-export function AddToAlbumDialog({ open, imageName, onClose }: Props) {
+export function AddToAlbumDialog({ open, imageNames, onClose }: Props) {
   const [tree, setTree] = useState<AlbumTreeNode[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
@@ -76,30 +76,42 @@ export function AddToAlbumDialog({ open, imageName, onClose }: Props) {
   }
 
   async function handleAdd() {
-    if (!selectedId || !imageName || saving) return;
+    const names = imageNames.filter(Boolean);
+    if (!selectedId || !names.length || saving) return;
     setSaving(true);
     setError(null);
     setStatus(null);
     try {
       const result = await addImagesToAlbum({
         albumId: selectedId,
-        images: [imageName],
+        images: names,
       });
-      if (result.added.length) {
-        setStatus("Added to album.");
-      } else if (result.skipped.length) {
-        setStatus("Already in that album.");
-      } else {
-        setError("Could not add this image.");
+      const added = result.added.length;
+      const skipped = result.skipped.length;
+      const missing = result.missing.length;
+      if (!added && !skipped) {
+        setError(
+          missing
+            ? "None of the selected images were found in the library."
+            : "Could not add these images.",
+        );
         return;
       }
-      window.setTimeout(() => onClose(), 700);
+      const parts: string[] = [];
+      if (added) parts.push(`Added ${added}.`);
+      if (skipped) parts.push(`${skipped} already in that album.`);
+      if (missing) parts.push(`${missing} not found.`);
+      setStatus(parts.join(" "));
+      window.setTimeout(() => onClose(), 900);
     } catch (err: unknown) {
-      setError(apiErrorMessage(err, "Failed to add image"));
+      setError(apiErrorMessage(err, "Failed to add images"));
     } finally {
       setSaving(false);
     }
   }
+
+  const photoLabel =
+    imageNames.length === 1 ? "this photo" : `${imageNames.length} photos`;
 
   return (
     <div
@@ -121,7 +133,7 @@ export function AddToAlbumDialog({ open, imageName, onClose }: Props) {
           Add to album
         </h2>
         <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-          Choose an album for this photo. Nested albums are included.
+          Choose an album for {photoLabel}. Nested albums are included.
         </p>
 
         <div className="mt-4 min-h-0 flex-1 overflow-y-auto rounded-md border border-[var(--border)]">
@@ -187,7 +199,7 @@ export function AddToAlbumDialog({ open, imageName, onClose }: Props) {
           </Button>
           <Button
             type="button"
-            disabled={saving || !selectedId || !imageName}
+            disabled={saving || !selectedId || imageNames.length === 0}
             onClick={() => void handleAdd()}
           >
             {saving ? "Adding…" : "Add"}

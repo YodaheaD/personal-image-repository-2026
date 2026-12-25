@@ -25,6 +25,7 @@ import { entityToRecord } from "@/server/entity";
 
 const DATA_MAIN_DEFAULT_LIMIT = 20;
 const DATA_MAIN_MAX_LIMIT = 100;
+const PAGINATED_MAX_LIMIT = 150;
 
 function storageError(err: unknown, fallback: Record<string, unknown>): NextResponse {
   if (err instanceof StorageNotConfiguredError) {
@@ -158,6 +159,7 @@ export async function handlePaginated(req: NextRequest): Promise<NextResponse> {
       400,
     );
   }
+  const paginatedLimit = Math.min(Math.max(limitNum, 1), PAGINATED_MAX_LIMIT);
 
   let tags: string[] = [];
   try {
@@ -237,7 +239,7 @@ export async function handlePaginated(req: NextRequest): Promise<NextResponse> {
   try {
     const result = await imageDataTable.getPaginatedData({
       page: pageNum,
-      limit: limitNum,
+      limit: paginatedLimit,
       startDateMs,
       endDateMs,
       searchQuery,
