@@ -14,6 +14,13 @@ import type { DateRangeResult } from "@/components/images/date-range-search";
 import { ImageGallery } from "@/components/images/image-gallery";
 import { Button } from "@/components/ui/button";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   fetchCascadeFilters,
   fetchFilters,
   fetchPaginated,
@@ -34,7 +41,17 @@ import { filterDisplayableImages } from "@/lib/image-urls";
 import { resolvePaginationNav } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
 
-const PAGE_LIMIT = 50;
+const PAGE_LIMIT_OPTIONS = [50, 75, 100, 150] as const;
+const DEFAULT_PAGE_LIMIT = 50;
+
+type PageLimit = (typeof PAGE_LIMIT_OPTIONS)[number];
+
+function parsePageLimit(raw: string | null): PageLimit {
+  const value = Number(raw);
+  return PAGE_LIMIT_OPTIONS.includes(value as PageLimit)
+    ? (value as PageLimit)
+    : DEFAULT_PAGE_LIMIT;
+}
 
 export function ImagesPageClient() {
   const searchParams = useSearchParams();
@@ -54,6 +71,9 @@ export function ImagesPageClient() {
     endDate?: number;
   }>({});
   const [page, setPage] = useState(1);
+  const [pageLimit, setPageLimit] = useState<PageLimit>(() =>
+    parsePageLimit(searchParams.get("limit")),
+  );
   const [images, setImages] = useState<ImageRecord[]>([]);
   const [sasToken, setSasToken] = useState<string | null>(null);
   const [hiddenCount, setHiddenCount] = useState(0);
@@ -72,6 +92,7 @@ export function ImagesPageClient() {
 
   useEffect(() => {
     setSearchQuery(searchParams.get("searchQuery") ?? "");
+    setPageLimit(parsePageLimit(searchParams.get("limit")));
   }, [searchParams]);
 
   useEffect(() => {
@@ -143,7 +164,7 @@ export function ImagesPageClient() {
 
     const params: PaginatedParams = {
       page,
-      limit: PAGE_LIMIT,
+      limit: pageLimit,
       searchQuery: searchQuery || undefined,
       skipCache,
       ...(selectedTags.length > 0 ? { tag: selectedTags } : {}),
@@ -180,7 +201,7 @@ export function ImagesPageClient() {
       setImages(displayable);
       setHiddenCount(hiddenHeicOrMissing);
       const nav = resolvePaginationNav(res, {
-        requestedLimit: PAGE_LIMIT,
+        requestedLimit: pageLimit,
         pageItemCount: raw.length,
         currentPage: page,
       });
@@ -196,7 +217,7 @@ export function ImagesPageClient() {
     } finally {
       setLoading(false);
     }
-  }, [page, selected, selectedTags, searchQuery, dateRange, skipCache]);
+  }, [page, pageLimit, selected, selectedTags, searchQuery, dateRange, skipCache]);
 
   useEffect(() => {
     void loadImages();
@@ -230,7 +251,19 @@ export function ImagesPageClient() {
     setSearchQuery("");
     setDateRange({});
     setPage(1);
+    setPageLimit(DEFAULT_PAGE_LIMIT);
     router.replace("/images");
+  }
+
+  function onPageLimitChange(next: string) {
+    const limit = parsePageLimit(next);
+    setPageLimit(limit);
+    setPage(1);
+    const params = new URLSearchParams(searchParams.toString());
+    if (limit === DEFAULT_PAGE_LIMIT) params.delete("limit");
+    else params.set("limit", String(limit));
+    const query = params.toString();
+    router.replace(query ? `/images?${query}` : "/images");
   }
 
   const hasDateRange =
@@ -297,6 +330,28 @@ export function ImagesPageClient() {
           </div>
 
           <div className="flex flex-wrap items-center gap-1">
+            <label className="mr-1 flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
+              <span className="whitespace-nowrap">Per page</span>
+              <Select
+                value={String(pageLimit)}
+                onValueChange={onPageLimitChange}
+                disabled={loading}
+              >
+                <SelectTrigger
+                  className="h-9 w-[4.75rem]"
+                  aria-label="Images per page"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PAGE_LIMIT_OPTIONS.map((option) => (
+                    <SelectItem key={option} value={String(option)}>
+                      {option}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </label>
             {hasPreviousPage && (
               <Button
                 type="button"
