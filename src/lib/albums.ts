@@ -11,7 +11,7 @@ export function apiErrorMessage(err: unknown, fallback: string): string {
 }
 
 export function libraryImageName(img: ImageRecord): string | null {
-  for (const key of ["RowKey", "filename", "imageName", "name"] as const) {
+  for (const key of ["RowKey", "rowKey", "filename", "imageName", "name"] as const) {
     const value = img[key];
     if (typeof value === "string" && value.trim()) return value.trim();
   }

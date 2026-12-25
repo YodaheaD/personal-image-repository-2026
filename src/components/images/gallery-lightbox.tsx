@@ -176,6 +176,13 @@ export function GalleryLightbox({
     if (!open || index == null) return;
 
     function onKeyDown(e: KeyboardEvent) {
+      if (addOpen) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          setAddOpen(false);
+        }
+        return;
+      }
       if (e.key === "ArrowLeft") {
         e.preventDefault();
         if (index! > 0) onIndexChange(index! - 1);
@@ -187,7 +194,7 @@ export function GalleryLightbox({
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, index, images.length, onIndexChange]);
+  }, [open, index, images.length, onIndexChange, addOpen]);
 
   const compressedUrl = active
     ? resolveDetailImageUrl(active, sasToken)
@@ -223,7 +230,7 @@ export function GalleryLightbox({
     <AlertDialog
       open={open}
       onOpenChange={(next) => {
-        if (!next) close();
+        if (!next && !addOpen) close();
       }}
     >
       <AlertDialogContent
@@ -430,13 +437,13 @@ export function GalleryLightbox({
             })}
           </ul>
         </div>
+        <AddToAlbumDialog
+          open={Boolean(enableAddToAlbum && addOpen && active)}
+          imageName={active ? libraryImageName(active) : null}
+          onClose={() => setAddOpen(false)}
+        />
       </AlertDialogContent>
     </AlertDialog>
-    <AddToAlbumDialog
-      open={Boolean(enableAddToAlbum && addOpen && active)}
-      imageName={active ? libraryImageName(active) : null}
-      onClose={() => setAddOpen(false)}
-    />
     </>
   );
 }
