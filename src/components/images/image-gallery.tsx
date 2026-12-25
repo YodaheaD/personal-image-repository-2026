@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import { GalleryLightbox } from "@/components/images/gallery-lightbox";
 import type { ImageRecord } from "@/lib/api/types";
 import {
@@ -9,6 +10,7 @@ import {
   resolveDetailImageUrl,
   resolveGridImageUrl,
 } from "@/lib/image-urls";
+import { cn } from "@/lib/utils";
 
 interface Props {
   images: ImageRecord[];
@@ -16,6 +18,11 @@ interface Props {
   sasToken?: string | null;
   /** Show Add to album in the lightbox menu. */
   enableAddToAlbum?: boolean;
+  /** Click tiles to select instead of opening the lightbox. */
+  selectMode?: boolean;
+  selectedIds?: ReadonlySet<string>;
+  onToggleSelect?: (image: ImageRecord, id: string) => void;
+  selectionId?: (image: ImageRecord, index: number) => string;
 }
 
 /**
@@ -60,7 +67,15 @@ function BlobImage({
   );
 }
 
-export function ImageGallery({ images, sasToken, enableAddToAlbum }: Props) {
+export function ImageGallery({
+  images,
+  sasToken,
+  enableAddToAlbum,
+  selectMode = false,
+  selectedIds,
+  onToggleSelect,
+  selectionId,
+}: Props) {
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 
   if (images.length === 0) {
@@ -75,10 +90,13 @@ export function ImageGallery({ images, sasToken, enableAddToAlbum }: Props) {
     <>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-6">
         {images.map((img, index) => {
-          const id = String(img.RowKey ?? img.blobName ?? img.name ?? index);
+          const id = selectionId
+            ? selectionId(img, index)
+            : String(img.RowKey ?? img.blobName ?? img.name ?? index);
           const gridSrc = resolveGridImageUrl(img, sasToken);
           const detailSrc = resolveDetailImageUrl(img, sasToken);
           const title = displayImageLabel(img);
+          const selected = Boolean(selectedIds?.has(id));
 
           if (!gridSrc && !detailSrc) return null;
 
@@ -90,9 +108,22 @@ export function ImageGallery({ images, sasToken, enableAddToAlbum }: Props) {
             <li key={id} className="min-w-0">
               <button
                 type="button"
-                className="relative aspect-square w-full overflow-hidden rounded-md border border-[var(--border)] bg-[var(--muted)] text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
-                aria-label={`Open ${title}`}
-                onClick={() => setViewerIndex(index)}
+                className={cn(
+                  "relative aspect-square w-full overflow-hidden rounded-md border bg-[var(--muted)] text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]",
+                  selected
+                    ? "border-[var(--primary)] ring-2 ring-[var(--primary)]"
+                    : "border-[var(--border)]",
+                )}
+                aria-label={
+                  selectMode
+                    ? `${selected ? "Deselect" : "Select"} ${title}`
+                    : `Open ${title}`
+                }
+                aria-pressed={selectMode ? selected : undefined}
+                onClick={() => {
+                  if (selectMode) onToggleSelect?.(img, id);
+                  else setViewerIndex(index);
+                }}
               >
                 <BlobImage
                   src={cellSrc}
@@ -101,6 +132,19 @@ export function ImageGallery({ images, sasToken, enableAddToAlbum }: Props) {
                   sizes="(max-width:640px) 50vw, (max-width:768px) 33vw, (max-width:1024px) 25vw, (max-width:1280px) 20vw, 16vw"
                   className="object-cover"
                 />
+                {selectMode ? (
+                  <span
+                    className={cn(
+                      "absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full border text-white",
+                      selected
+                        ? "border-white bg-[var(--primary)]"
+                        : "border-white/80 bg-black/40",
+                    )}
+                    aria-hidden
+                  >
+                    {selected ? <Check className="h-4 w-4" /> : null}
+                  </span>
+                ) : null}
               </button>
             </li>
           );

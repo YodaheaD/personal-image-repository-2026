@@ -25,6 +25,7 @@ import {
 import { AddToAlbumDialog } from "@/components/albums/add-to-album-dialog";
 import type { ImageRecord } from "@/lib/api/types";
 import { libraryImageName } from "@/lib/albums";
+import { downloadImage } from "@/lib/download-image";
 import { formatDateTakenLong } from "@/lib/dates";
 import {
   blobBasenameOf,
@@ -80,31 +81,6 @@ function ThumbImage({
       }}
     />
   );
-}
-
-async function downloadImage(url: string, filename: string) {
-  try {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const blob = await res.blob();
-    const objectUrl = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = objectUrl;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(objectUrl);
-  } catch {
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  }
 }
 
 /**
@@ -439,7 +415,11 @@ export function GalleryLightbox({
         </div>
         <AddToAlbumDialog
           open={Boolean(enableAddToAlbum && addOpen && active)}
-          imageName={active ? libraryImageName(active) : null}
+          imageNames={
+            active && libraryImageName(active)
+              ? [libraryImageName(active)!]
+              : []
+          }
           onClose={() => setAddOpen(false)}
         />
       </AlertDialogContent>
